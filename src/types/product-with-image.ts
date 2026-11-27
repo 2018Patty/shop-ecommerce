@@ -1,4 +1,4 @@
-// โครงสร้างข้อมูลสินค้าแบบมีรูปภาพ (ใช้ในหน้า /products)
+// โครงสร้างข้อมูลสินค้าแบบมีรูปภาพ (ใช้ในหน้าแรก /)
 export type ProductWithImage = {
   id: number;
   name: string;

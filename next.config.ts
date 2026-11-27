@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // อนุญาตให้ next/image โหลดรูปจากโดเมนภายนอก (ใช้ในหน้า /products)
+  // อนุญาตให้ next/image โหลดรูปจากโดเมนภายนอก (ใช้ในหน้าแรก /)
   images: {
     remotePatterns: [
       {

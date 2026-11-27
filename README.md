@@ -1,4 +1,4 @@
-# 🖥️ Online Shop — โปรเจกต์ประกอบการสอนวิชา Web Programming
+# 🏪 Online Shop — โปรเจกต์ประกอบการสอนวิชา Web Programming
 
 ร้านค้าออนไลน์ขายอุปกรณ์คอมพิวเตอร์ พัฒนาด้วย **Next.js + React + TypeScript + Tailwind CSS**
 โปรเจกต์นี้ค่อย ๆ พัฒนาทีละขั้น ตั้งแต่หน้าแสดงสินค้า ไปจนถึงระบบตะกร้าและบันทึกคำสั่งซื้อลงฐานข้อมูล
@@ -22,12 +22,19 @@
 
 ## เป้าหมาย
 
-สร้างหน้าจอแบบนี้ (ยังไม่ต้องกดปุ่มได้ — ปุ่มจะทำงานใน Step 2)
+Step นี้มี 2 หน้า (ยังไม่ต้องกดปุ่มได้ — ปุ่มจะทำงานใน Step 2)
+
+| URL | หน้า | อธิบายในข้อ |
+|---|---|---|
+| `/` | **หน้าแรก** — การ์ดสินค้ามีรูป เรียงแบบ grid | 1.7 |
+| `/list` | สินค้าแบบรายการ (ไม่มีเมนูลิงก์ไป ต้องพิมพ์ URL เอง) | 1.5 |
+
+เริ่มจากหน้า `/list` ซึ่งโค้ดสั้นและเข้าใจง่ายกว่า หน้าตาแบบนี้
 
 ```
 ┌──────────────────────────────────────────────┐
 │ ┌──────────────────────────────────────────┐ │
-│ │ 🖥  Online Shop     List  Products  🛒 0 │ │
+│ │ 🏪  Online Shop                     🛒 0 │ │
 │ └──────────────────────────────────────────┘ │
 │ Product Components                           │
 │ [🖱]  Mouse                   ( Add to Cart )│
@@ -105,13 +112,13 @@ shop/
 ├── src/
 │   ├── app/                 ← App Router: โฟลเดอร์ = URL
 │   │   ├── layout.tsx       ← โครงหน้าที่ครอบทุกหน้า (<html>, <body>, ฟอนต์)
-│   │   ├── page.tsx         ← หน้าแรก  →  http://localhost:3000/
-│   │   ├── products/
-│   │   │   └── page.tsx     ← หน้าการ์ดมีรูป  →  /products  (ดูข้อ 1.7)
+│   │   ├── page.tsx         ← หน้าแรก (การ์ดมีรูป)  →  http://localhost:3000/
+│   │   ├── list/
+│   │   │   └── page.tsx     ← หน้าแบบรายการ  →  http://localhost:3000/list
 │   │   ├── globals.css      ← CSS ทั้งเว็บ (โหลด Tailwind)
 │   │   └── favicon.ico      ← ไอคอนบนแท็บเบราว์เซอร์
 │   ├── components/          ← ⭐ Component ที่เราสร้างเอง
-│   │   ├── Header.tsx       ← แถบบน: โลโก้ + เมนู + ตะกร้า
+│   │   ├── Header.tsx       ← แถบบน: โลโก้ + ชื่อร้าน + ตะกร้า
 │   │   ├── ProductCard.tsx  ← สินค้า 1 แถว
 │   │   └── ProductImageCard.tsx ← การ์ดสินค้าแบบมีรูป
 │   ├── data/
@@ -214,33 +221,21 @@ export default function ProductCard({ product }: ProductCardProps) {
 
 ```tsx
 import Link from "next/link";
-import { Computer, ShoppingCart } from "lucide-react";
+import { ShoppingCart, Store } from "lucide-react";
 
 export default function Header() {
   return (
     <header className="flex items-center justify-between rounded-xl bg-slate-50 px-5 py-4">
       {/* โลโก้ร้าน + ชื่อร้าน (คลิกแล้วกลับหน้าแรก) */}
       <Link href="/" className="flex items-center gap-2">
-        <Computer className="h-6 w-6" strokeWidth={1.75} />
+        <Store className="h-6 w-6" strokeWidth={1.75} />
         <h1 className="text-lg font-semibold text-slate-900">Online Shop</h1>
       </Link>
 
-      <div className="flex items-center gap-6">
-        {/* เมนูลิงก์ระหว่างหน้า */}
-        <nav className="flex items-center gap-4 text-sm text-slate-500">
-          <Link href="/" className="hover:text-slate-900">
-            List
-          </Link>
-          <Link href="/products" className="hover:text-slate-900">
-            Products
-          </Link>
-        </nav>
-
-        {/* จำนวนสินค้าในตะกร้า — จะทำให้ทำงานจริงในบท useState */}
-        <div className="flex items-center gap-2 text-slate-900">
-          <ShoppingCart className="h-6 w-6" />
-          <span className="font-semibold">0</span>
-        </div>
+      {/* จำนวนสินค้าในตะกร้า — จะทำให้ทำงานจริงในบท useState */}
+      <div className="flex items-center gap-2 text-slate-900">
+        <ShoppingCart className="h-6 w-6" />
+        <span className="font-semibold">0</span>
       </div>
     </header>
   );
@@ -248,17 +243,18 @@ export default function Header() {
 ```
 
 - `justify-between` ดันลูก 2 ก้อนไปชิดซ้ายและขวา
-- `<Link href="...">` ของ Next.js ใช้แทน `<a>` — เปลี่ยนหน้าโดย **ไม่โหลดทั้งหน้าใหม่** (เร็วกว่า) และ prefetch หน้าปลายทางไว้ล่วงหน้า
+- `<Link href="/">` ของ Next.js ใช้แทน `<a>` — คลิกโลโก้แล้วกลับหน้าแรก โดย **ไม่โหลดทั้งหน้าใหม่** (เร็วกว่า)
 - ตัวเลข `0` ยังเขียนตายตัว (hard-code) — ใน Step 2 จะเปลี่ยนเป็น state
 
-### ⑤ `src/app/page.tsx` — หน้าแรก ประกอบทุกอย่างเข้าด้วยกัน
+### ⑤ `src/app/list/page.tsx` — หน้า `/list` ประกอบทุกอย่างเข้าด้วยกัน
 
 ```tsx
 import Header from "@/components/Header";
 import ProductCard from "@/components/ProductCard";
 import { products } from "@/data/products";
 
-export default function Home() {
+// หน้า /list — แสดงสินค้าแบบรายการ (ไม่มีเมนูลิงก์มา เข้าได้จาก URL โดยตรง)
+export default function ListPage() {
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-10">
       <div className="rounded-2xl border border-slate-200 bg-white p-4">
@@ -278,6 +274,7 @@ export default function Home() {
 }
 ```
 
+- สร้างโฟลเดอร์ `list/` ใน `app/` แล้วใส่ `page.tsx` = ได้หน้า `/list` ทันที **ไม่ต้องมีเมนูหรือลิงก์มาที่หน้านี้** ก็พิมพ์ URL เข้าได้
 - `products.map(...)` แปลง array ข้อมูล 3 ชิ้น → `<ProductCard />` 3 ตัว
   ถ้าเพิ่มสินค้าใน `products.ts` หน้าเว็บจะเพิ่มแถวให้เองโดยไม่ต้องแก้ไฟล์นี้
 - `key={product.id}` — React ต้องการ key ที่ **ไม่ซ้ำกัน** ในทุกรายการที่สร้างจาก `.map()` เพื่อติดตามว่ารายการไหนเปลี่ยน
@@ -337,7 +334,7 @@ body {
 
 | แนวคิด | อธิบาย |
 |---|---|
-| File-based routing | ไฟล์ `src/app/page.tsx` = หน้า `/`, ถ้าสร้าง `src/app/cart/page.tsx` จะได้หน้า `/cart` |
+| File-based routing | `src/app/page.tsx` = หน้า `/`, `src/app/list/page.tsx` = หน้า `/list` — ทุกหน้าเข้าได้จาก URL แม้ไม่มีลิงก์ไปถึง |
 | `layout.tsx` | โครงหน้าที่ใช้ร่วมกันทุกหน้า |
 | Server Component | ทุก component ใน App Router เป็น Server Component โดยค่าเริ่มต้น — render บน server ส่ง HTML มาให้เบราว์เซอร์ **แต่ใช้ `useState` หรือ `onClick` ไม่ได้** (Step 2 จะเรียนวิธีเปลี่ยนเป็น Client Component ด้วย `"use client"`) |
 
@@ -380,13 +377,13 @@ import { Mouse } from "lucide-react";
 
 ค้นหาชื่อไอคอนได้ที่ <https://lucide.dev/icons> — ชื่อบนเว็บเป็น `kebab-case` (เช่น `shopping-cart`) เวลา import ให้เปลี่ยนเป็น `PascalCase` (`ShoppingCart`)
 
-## 1.7 หน้าเสริม: `/products` — การ์ดสินค้าแบบมีรูปภาพ
+## 1.7 หน้าแรก `/` — การ์ดสินค้าแบบมีรูปภาพ
 
-เปิด <http://localhost:3000/products> (หรือกดเมนู **Products** บน Header) จะเห็นสินค้า 8 รายการเป็นการ์ดมีรูป เรียงแบบ grid
+เปิด <http://localhost:3000/> จะเห็นสินค้า 8 รายการเป็นการ์ดมีรูป เรียงแบบ grid — ใช้ `Header` ตัวเดียวกับหน้า `/list`
 
 | ไฟล์ | หน้าที่ |
 |---|---|
-| `src/app/products/page.tsx` | หน้า `/products` — สร้างโฟลเดอร์ `products/` ใน `app/` = ได้ URL ใหม่ |
+| `src/app/page.tsx` | หน้าแรก `/` |
 | `src/components/ProductImageCard.tsx` | การ์ดสินค้าแบบมีรูป |
 | `src/data/products-with-image.ts` | ข้อมูลสินค้า + URL รูป |
 | `src/types/product-with-image.ts` | type `ProductWithImage` (เพิ่ม `image`, `category`, `description`) |
