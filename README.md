@@ -27,7 +27,7 @@
 ```
 ┌──────────────────────────────────────────────┐
 │ ┌──────────────────────────────────────────┐ │
-│ │ 🖥  Online Shop                     🛒 0 │ │
+│ │ 🖥  Online Shop     List  Products  🛒 0 │ │
 │ └──────────────────────────────────────────┘ │
 │ Product Components                           │
 │ [🖱]  Mouse                   ( Add to Cart )│
@@ -106,15 +106,20 @@ shop/
 │   ├── app/                 ← App Router: โฟลเดอร์ = URL
 │   │   ├── layout.tsx       ← โครงหน้าที่ครอบทุกหน้า (<html>, <body>, ฟอนต์)
 │   │   ├── page.tsx         ← หน้าแรก  →  http://localhost:3000/
+│   │   ├── products/
+│   │   │   └── page.tsx     ← หน้าการ์ดมีรูป  →  /products  (ดูข้อ 1.7)
 │   │   ├── globals.css      ← CSS ทั้งเว็บ (โหลด Tailwind)
 │   │   └── favicon.ico      ← ไอคอนบนแท็บเบราว์เซอร์
 │   ├── components/          ← ⭐ Component ที่เราสร้างเอง
-│   │   ├── Header.tsx       ← แถบบน: โลโก้ + ชื่อร้าน + ตะกร้า
-│   │   └── ProductCard.tsx  ← สินค้า 1 แถว
+│   │   ├── Header.tsx       ← แถบบน: โลโก้ + เมนู + ตะกร้า
+│   │   ├── ProductCard.tsx  ← สินค้า 1 แถว
+│   │   └── ProductImageCard.tsx ← การ์ดสินค้าแบบมีรูป
 │   ├── data/
-│   │   └── products.ts      ← ⭐ ข้อมูลสินค้า
+│   │   ├── products.ts      ← ⭐ ข้อมูลสินค้า
+│   │   └── products-with-image.ts
 │   └── types/
-│       └── product.ts       ← ⭐ โครงสร้างข้อมูล (TypeScript type)
+│       ├── product.ts       ← ⭐ โครงสร้างข้อมูล (TypeScript type)
+│       └── product-with-image.ts
 ├── next.config.ts           ← ตั้งค่า Next.js
 ├── tsconfig.json            ← ตั้งค่า TypeScript (รวมถึง alias "@/")
 ├── package.json             ← รายชื่อไลบรารีและคำสั่ง npm
@@ -208,21 +213,34 @@ export default function ProductCard({ product }: ProductCardProps) {
 ### ④ `src/components/Header.tsx` — แถบบน
 
 ```tsx
+import Link from "next/link";
 import { Computer, ShoppingCart } from "lucide-react";
 
 export default function Header() {
   return (
     <header className="flex items-center justify-between rounded-xl bg-slate-50 px-5 py-4">
-      {/* โลโก้ร้าน + ชื่อร้าน */}
-      <div className="flex items-center gap-2">
+      {/* โลโก้ร้าน + ชื่อร้าน (คลิกแล้วกลับหน้าแรก) */}
+      <Link href="/" className="flex items-center gap-2">
         <Computer className="h-6 w-6" strokeWidth={1.75} />
         <h1 className="text-lg font-semibold text-slate-900">Online Shop</h1>
-      </div>
+      </Link>
 
-      {/* จำนวนสินค้าในตะกร้า — จะทำให้ทำงานจริงในบท useState */}
-      <div className="flex items-center gap-2 text-slate-900">
-        <ShoppingCart className="h-6 w-6" />
-        <span className="font-semibold">0</span>
+      <div className="flex items-center gap-6">
+        {/* เมนูลิงก์ระหว่างหน้า */}
+        <nav className="flex items-center gap-4 text-sm text-slate-500">
+          <Link href="/" className="hover:text-slate-900">
+            List
+          </Link>
+          <Link href="/products" className="hover:text-slate-900">
+            Products
+          </Link>
+        </nav>
+
+        {/* จำนวนสินค้าในตะกร้า — จะทำให้ทำงานจริงในบท useState */}
+        <div className="flex items-center gap-2 text-slate-900">
+          <ShoppingCart className="h-6 w-6" />
+          <span className="font-semibold">0</span>
+        </div>
       </div>
     </header>
   );
@@ -230,6 +248,7 @@ export default function Header() {
 ```
 
 - `justify-between` ดันลูก 2 ก้อนไปชิดซ้ายและขวา
+- `<Link href="...">` ของ Next.js ใช้แทน `<a>` — เปลี่ยนหน้าโดย **ไม่โหลดทั้งหน้าใหม่** (เร็วกว่า) และ prefetch หน้าปลายทางไว้ล่วงหน้า
 - ตัวเลข `0` ยังเขียนตายตัว (hard-code) — ใน Step 2 จะเปลี่ยนเป็น state
 
 ### ⑤ `src/app/page.tsx` — หน้าแรก ประกอบทุกอย่างเข้าด้วยกัน
@@ -361,7 +380,40 @@ import { Mouse } from "lucide-react";
 
 ค้นหาชื่อไอคอนได้ที่ <https://lucide.dev/icons> — ชื่อบนเว็บเป็น `kebab-case` (เช่น `shopping-cart`) เวลา import ให้เปลี่ยนเป็น `PascalCase` (`ShoppingCart`)
 
-## 1.7 แบบฝึกหัด
+## 1.7 หน้าเสริม: `/products` — การ์ดสินค้าแบบมีรูปภาพ
+
+เปิด <http://localhost:3000/products> (หรือกดเมนู **Products** บน Header) จะเห็นสินค้า 8 รายการเป็นการ์ดมีรูป เรียงแบบ grid
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `src/app/products/page.tsx` | หน้า `/products` — สร้างโฟลเดอร์ `products/` ใน `app/` = ได้ URL ใหม่ |
+| `src/components/ProductImageCard.tsx` | การ์ดสินค้าแบบมีรูป |
+| `src/data/products-with-image.ts` | ข้อมูลสินค้า + URL รูป |
+| `src/types/product-with-image.ts` | type `ProductWithImage` (เพิ่ม `image`, `category`, `description`) |
+
+ความรู้เพิ่มเติมในหน้านี้
+
+- **`next/image`** — แสดงรูปแบบปรับขนาดและบีบอัดให้อัตโนมัติ
+  ```tsx
+  <div className="relative aspect-square">
+    <Image src={product.image} alt={product.name} fill className="object-contain" />
+  </div>
+  ```
+  `fill` ทำให้รูปขยายเต็มกล่องแม่ (กล่องแม่ต้องมี `relative`) และ `object-contain` ทำให้รูปไม่ถูกครอป
+- **รูปจากโดเมนภายนอกต้องอนุญาตก่อน** ใน `next.config.ts` ไม่เช่นนั้นจะเกิด error
+  ```ts
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "cdn.dummyjson.com", pathname: "/product-images/**" },
+    ],
+  },
+  ```
+- **Responsive grid** — `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4`
+  มือถือ 1 คอลัมน์ → จอ ≥ 640px 2 คอลัมน์ → จอ ≥ 1024px 4 คอลัมน์
+- **`group` / `group-hover:`** — เมื่อเอาเมาส์ชี้ที่การ์ด (`group`) ให้รูปข้างในขยาย (`group-hover:scale-105`)
+- **Object เป็นตารางค้นหาสี** — `categoryStyles[product.category]` เลือกสีป้ายตามหมวดหมู่ และใช้ `??` กำหนดสีสำรองเมื่อไม่พบ
+
+## 1.8 แบบฝึกหัด
 
 1. เพิ่มสินค้า **Headphones ราคา 1,200 บาท** ใช้ไอคอน `Headphones` (ต้องแก้ 3 ไฟล์: type, data, ProductCard)
 2. เปลี่ยนชื่อร้านและโลโก้เป็นของตัวเอง
